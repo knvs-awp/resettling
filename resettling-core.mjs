@@ -970,8 +970,15 @@ export class ResettlingBlockout extends ArrivalScript {
 		let hill = (0.6 + 18 * north * north) * (0.55 + 0.9 * this._fbm(x * 0.02 + 3, z * 0.02 + 7)) + 1.2 * this._fbm(x * 0.08, z * 0.08);
 		hill *= 1 - 0.5 * this._ss(50, 95, x); // lower towards the house end
 		hill *= 1 - 0.6 * this._ss(-60, -95, x); // low by the wharf
+		const d = this._coastD(x, z);
+		{ // the back of the island: the high ground crowns behind the village, then the barrens roll down to the sea in broken steps,
+		  // ending in a low rocky bank (a few headlands keep a short cliff) instead of one 20 m wall
+		  const hd = this._ss(0.5, 0.78, this._fbm(x * 0.035 - 9, z * 0.035 + 21)), floor = 0.05 + 0.2 * hd;
+		  const k = this._ss(0.36, 0.97, d) * (1 - this._ss(62, 72, x)) * this._ss(-34, -54, z), step = (this._fbm(x * 0.09 + 5, z * 0.09 - 2) - 0.5) * 0.18 * k * (1 - k) * 4;
+		  hill *= 1 - (1 - floor) * Math.min(1, Math.max(0, k + step));
+		}
 		hill *= this.hillHeight;
-		const d = this._coastD(x, z), L = this._ss(1.02, 0.9, d), old = L * (1.2 + hill) + (1 - L) * -4;
+		const L = this._ss(1.02, 0.9, d), old = L * (1.2 + hill) + (1 - L) * -4;
 		const harb = this._ss(-20, -30, x) * this._ss(-30, -20, z); // the harbour keeps its deep edge for the wharf + stages
 		if (harb >= 1) return old;
 		// everywhere else: the land ends in a low eroded bank, then a sloping cobble beach runs down under the water
@@ -1701,7 +1708,7 @@ export class ResettlingBlockout extends ArrivalScript {
 		this._pad(-66, -26, 3);
 		// village ground: ease the steep bluff under the top two houses into a bench people could actually build on,
 		// give hillside houses a level front yard, then keep every footprint level
-		const bench = { x: -55, z: -61.5, r: 8, b: 7.5, y: 9.5 }, preY = village.map(([, x, z]) => this._H(x, z));
+		const bench = { x: -55, z: -61.5, r: 8, b: 7.5, y: Math.min(9.5, this._H(-55, -61.5) + 0.4) }, preY = village.map(([, x, z]) => this._H(x, z));
 		this._lanes = []; this._pads.push(bench);
 		const vy = village.map(([, x, z], i) => (Math.hypot(x - bench.x, z - bench.z) < bench.r + 2 ? this._H(x, z) : preY[i]));
 		village.forEach(([, x, z, yaw], i) => {
@@ -1717,7 +1724,9 @@ export class ResettlingBlockout extends ArrivalScript {
 		this._pads.push({ x: -15.5, z: 5.0, r: 2.4, b: 2.5, y: 0.8 }); // level spot at the top of the beach where the old boat is hauled up
 		for (const [px, pz, py, pr] of [[52, -9, 2.6, 3.0], [54.5, -5.5, 2.65, 3.0], [57, -1.5, 2.75, 3.4], [60, 4, 3.0, 4.8]]) this._pads.push({ x: px, z: pz, r: pr, b: 6.5, y: py }); // rocky point out into the sea for the lighthouse, sloping gently into the water
 		this._pad(79.5, -60.5, 9.5); this._pads[this._pads.length - 1].y = 7; // the house, level with the road end
-		this._pad(25, -74, 9, -0.6); this._pad(50, -70, 6, -0.6); // ponds (slight hollows)
+		// frozen ponds sit in real hollows on the flattest bits of the barrens: the ice level is just below the lowest ground around it, so it never sticks out
+		this._ponds = [[29, -65, 8, 3], [56, -61, 5, 2.5]].map(([x, z, rx, rz]) => { let lo = 1e9; for (let a = 0; a < 32; a++) for (const e of [1, 2.5]) lo = Math.min(lo, this._H(x + (rx + e) * Math.cos(a * 0.196), z + (rz + e) * Math.sin(a * 0.196))); return { x, z, rx, rz, r: rx + 0.6, y: lo - 0.3 }; });
+		for (const p of this._ponds) this._pads.push({ x: p.x, z: p.z, r: 0.9, b: 6, y: p.y, q: [1, 0, p.rx - 0.6, p.rz - 0.3] });
 
 		// sea + terrain
 		this._buildTerrain(P);
@@ -1727,8 +1736,7 @@ export class ResettlingBlockout extends ArrivalScript {
 		this._waterDone = false; this._built = new Set(); this._depGrace = false;
 		clearTimeout(this._waterTimer); this._waterTimer = setTimeout(() => this._ensureWater(token), 2500);
 		clearTimeout(this._graceTimer); this._graceTimer = setTimeout(() => { if (token === this._buildToken) { this._depGrace = true; this._runSections(); } }, 3000);
-		this._shape("cylinder", P.fog, 25, this._H(25, -74) + 0.05, -74, 16, 0.05, 6); // frozen ponds
-		this._shape("cylinder", P.fog, 50, this._H(50, -70) + 0.05, -70, 10, 0.05, 5);
+		for (const p of this._ponds) this._shape("cylinder", P.fog, p.x, p.y + 0.03, p.z, p.rx * 2, 0.05, p.rz * 2); // frozen ponds
 		this._runSections();
 	}
 	// ---------- sections: harbour / village / landmarks / home live in their own plugins and plug in here ----------

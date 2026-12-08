@@ -308,7 +308,7 @@ class Parts {
 		const blocked = (x, z, r) =>
 			roadD(x, z) < 4.5 + r * 0.5 || nearPath(x, z, 2 + r * 0.5)
 			|| rects.some((q) => Math.hypot(x - q.x, z - q.z) < 8.5 + r * 0.4)
-			|| Math.hypot(x - 25, z + 74) < 10 || Math.hypot(x - 50, z + 70) < 7 // frozen ponds
+			|| (this._ponds || []).some((p) => Math.hypot(x - p.x, z - p.z) < p.r + 2) // frozen ponds
 			|| (x > 24 && x < 55 && z > -43 && z < -21) // church + graveyard
 			|| (x > -8 && x < 15 && z > -13 && z < 3) // store
 			|| Math.hypot(x - 15, z + 26) < 8.5 // mansard house

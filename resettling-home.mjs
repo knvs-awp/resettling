@@ -584,9 +584,9 @@ class Parts {
 			for (const [a, c] of [[-(hw - 0.08), -0.36], [hw - 0.08, -0.36], [-(hw - 0.08), 0.36], [hw - 0.08, 0.36]]) lathe(IN.varnish, sfF, a, c, [[0.028, F], [0.024, F + 0.07], [0.035, F + 0.13]], 8, DARKW);
 			fcol(sfF, 0, F + 0.4, 0, hw, 0.4, 0.42);
 		};
-		sofa(sf(-2.4, 0.5, 0), 2.05, 3);
-		sofa(sf(-1.15, 1.0, Math.atan2(-1.25, 0.6) * 180 / Math.PI), 0.95, 1);
-		{ const ft = sf(-2.4, 1.6, 0), CT = [0.36, 0.22, 0.13];
+		sofa(sf(-2.3, 0.48, 0), 1.85, 3); // a bit shorter, so the room breathes
+		sofa(sf(-3.74, 1.45, Math.atan2(1, 0.3) * 180 / Math.PI), 0.95, 1); // armchair over by the window wall, out of the doorway, turned to the TV
+		{ const ft = sf(-2.25, 1.5, 0), CT = [0.36, 0.22, 0.13];
 		  rb(IN.varnish, ft, 0, F + 0.42, 0, 0.5, 0.02, 0.27, CT, 0.2);
 		  for (const [a, c] of [[-0.44, -0.21], [0.44, -0.21], [-0.44, 0.21], [0.44, 0.21]]) lathe(IN.varnish, ft, a, c, [[0.02, F], [0.024, F + 0.1], [0.03, F + 0.2], [0.02, F + 0.3], [0.028, F + 0.4]], 8, CT);
 		  bx(IN.varnish, ft, 0, F + 0.12, 0, 0.9, 0.02, 0.44, CT);
@@ -627,7 +627,7 @@ class Parts {
 		// floor lamp by the end of the chesterfield (on), braided rug
 		{ const fl = sf(-3.72, 0.38, 0); lathe(IN.metal, fl, 0, 0, [[0.16, F], [0.15, F + 0.03], [0.03, F + 0.06], [0.016, F + 0.1], [0.014, F + 1.42], [0.022, F + 1.45]], 14, BRASS);
 		  lathe(IN.shade, fl, 0, 0, [[0.24, F + 1.4], [0.235, F + 1.43], [0.14, F + 1.68], [0.135, F + 1.69]], 16, [0.98, 0.9, 0.72]); this._lampPos = fl.p(0, F + 1.5, 0); }
-		subQuad(IN.rug, [L(-3.6, F + 0.014, 0.95), L(-1.2, F + 0.014, 0.95), L(-1.2, F + 0.014, 2.45), L(-3.6, F + 0.014, 2.45)], [[0, 0], [1, 0], [1, 1], [0, 1]], [1, 1, 1], [0, 1, 0]);
+		subQuad(IN.rug, [L(-3.3, F + 0.014, 0.95), L(-1.2, F + 0.014, 0.95), L(-1.2, F + 0.014, 2.25), L(-3.3, F + 0.014, 2.25)], [[0, 0], [1, 0], [1, 1], [0, 1]], [1, 1, 1], [0, 1, 0]);
 		// over the chesterfield: Nan's ship portraits in oval frames, the schooners the family sailed on. one already taken down
 		{ const A = fr.d(1, 0, 0), Nw = fr.d(0, 0, 1), U = [0, 1, 0], ART = [[0.5, 0, 0.75, 0.5], [0.75, 0, 1, 0.5], [0.5, 0.5, 0.75, 1]];
 		  const FR = { black: [IN.varnish, [0.08, 0.07, 0.07]], gilt: [IN.metal, [0.72, 0.56, 0.26]], mahog: [IN.varnish, [0.36, 0.14, 0.08]] };
@@ -639,14 +639,13 @@ class Parts {
 			const ring = []; for (let k = 0; k <= n; k++) { const t = k / n * Math.PI * 2; ring.push(at((rw + 0.012) * Math.cos(t), (rh + 0.012) * Math.sin(t), 0.016)); }
 			const [g, col] = FR[fk]; tube(g, ring, () => 0.012 + rw * 0.05, col, 10);
 		  };
-		  oval(-2.4, F + 1.62, 0.25, 0.19, 0, "black"); oval(-2.4, F + 2.04, 0.1, 0.075, 2, "gilt");
-		  oval(-3.02, F + 1.75, 0.15, 0.115, 1, "mahog"); oval(-1.78, F + 1.75, 0.15, 0.115, 2, "black");
-		  oval(-2.98, F + 1.4, 0.11, 0.085, 2, "gilt"); oval(-1.82, F + 1.4, 0.11, 0.085, 1, "gilt"); oval(-2.92, F + 2.02, 0.07, 0.055, 0, "gilt");
-		  const Cg = L(-1.9, F + 2.02, 0.003), atg = (u, v) => add(add(Cg, mul(A, u)), [0, v, 0]), Pg = []; // where the last one hung: brighter paper, the nail
+		  oval(-2.3, F + 1.66, 0.25, 0.19, 0, "black"); // the schooner, the coastal boat, the sealer in the ice: one each
+		  oval(-2.95, F + 1.72, 0.16, 0.125, 1, "mahog"); oval(-1.65, F + 1.6, 0.16, 0.125, 2, "gilt");
+		  const Cg = L(-1.7, F + 2.0, 0.003), atg = (u, v) => add(add(Cg, mul(A, u)), [0, v, 0]), Pg = []; // where the last one hung: brighter paper, the nail
 		  for (let k = 0; k <= 24; k++) { const t = k / 24 * Math.PI * 2; Pg.push(atg(0.085 * Math.cos(t), 0.066 * Math.sin(t))); }
 		  const cg = this._kv(IN.rose, atg(0, 0), [Cg[0], Cg[1]], [1.08, 1.06, 1.02]); const gi = Pg.map((P) => this._kv(IN.rose, P, [(P[0] + P[2]) / 0.7, P[1] / 0.7], [1.08, 1.06, 1.02]));
 		  for (let k = 0; k < 24; k++) this._kf(IN.rose, [cg, gi[k], gi[k + 1]], Nw);
-		  this._kLBox(K.paint, fr, -1.9, F + 2.07, 0.01, 0.01, 0.01, 0.02, [0.3, 0.3, 0.3]); }
+		  this._kLBox(K.paint, fr, -1.7, F + 2.05, 0.01, 0.01, 0.01, 0.02, [0.3, 0.3, 0.3]); }
 		// the outport painting: the harbour as it was, every house painted, the stages, the boats in
 		pic(add(L(-0.45, F + 1.72, 2.88), fr.d(-0.002, 0, 0)), fr.d(-1, 0, 0), 1.0, 0.72, 0, "gilt", 0.05, [0, 1, 0], [0.004, 0.004, 0.496, 0.66]);
 		// blue-and-white plate with a ship on it, hung by the kitchen window
@@ -658,7 +657,7 @@ class Parts {
 		wallPic(-3.95, F + 1.6, HD - T, 0, -1, 0.4, 0.32, 5, "black"); wallPic(-1.2, F + 1.72, HD - T, 0, -1, 0.3, 0.3, 12, "light", 0.02);
 		cardBox(-3.0, F, 3.2, 0.6, 0.45, 0.44, "FRONT ROOM", false, 3); cardBox(-2.45, F, 3.25, 0.5, 0.4, 0.4, "PHOTOS", true, -8);
 		{ const P0 = L(-2.45, F + 0.38, 3.25), Nw = norm(fr.d(0.1, 0.35, -1)); pic(add(P0, [0, 0.1, 0]), Nw, 0.3, 0.24, 15, "dark", 0.02, norm(cross(Nw, norm(cross([0, 1, 0], Nw))))); }
-		cardBox(-3.95, F, 1.85, 0.55, 0.45, 0.45, "FRONT ROOM", false, -5);
+		
 
 		// ---- the back corner of the kitchen: pantry door, the phone on its little table ----
 		bx(K.paint, H0, 0.17, F + 1.0, -HD + T + 0.015, 0.78, 2.0, 0.03, [0.86, 0.85, 0.79]); // pantry door
@@ -722,7 +721,7 @@ class Parts {
 		subQuad(IN.rug, [L(-1.85, F + 0.014, -1.85), L(-1.25, F + 0.014, -1.85), L(-1.25, F + 0.014, -0.75), L(-1.85, F + 0.014, -0.75)], [[0, 0], [1, 0], [1, 1], [0, 1]], [1, 1, 1], [0, 1, 0]);
 		wallPic(-2.65, F + 1.6, -0.1, 0, -1, 0.42, 0.42, 12, "dark", 0.03); wallPic(-HW + T, F + 1.55, -0.6, 1, 0, 0.3, 0.38, 11, "gilt"); wallPic(-HW + T, F + 1.6, -3.05, 1, 0, 0.26, 0.32, 1, "black");
 		cardBox(-3.9, F, -0.55, 0.55, 0.45, 0.45, "BEDROOM", false, 6); cardBox(-3.9, F + 0.45, -0.57, 0.5, 0.4, 0.42, "BEDROOM", false, -3, false);
-		cardBox(-2.2, F, -3.2, 0.6, 0.45, 0.45, "BEDROOM", true, 5); cardBox(-1.2, F, -2.15, 0.5, 0.4, 0.4, "plain", false, 20);
+		cardBox(-2.2, F, -3.2, 0.6, 0.45, 0.45, "BEDROOM", true, 5); cardBox(-2.98, F, -3.22, 0.5, 0.4, 0.4, "plain", false, 12); // out of the doorway, against the back wall by the washstand
 
 		// ================= PORCH =================
 		bx(K.paint, H0, 4.95, F + 0.012, 1.32, 0.5, 0.012, 0.8, [0.3, 0.25, 0.2]);
@@ -908,17 +907,39 @@ class Parts {
 		  poly([[440, 210], [490, 210], [496, 214], [486, 222], [444, 222]], "#2a2a2a"); g.fillStyle = "#e8e0c8"; g.fillRect(452, 196, 26, 14); // ferry at the wharf
 		  poly([[470, 150], [486, 150], [482, 100], [474, 100]], "#f2efe6"); g.fillStyle = "#b8352c"; g.fillRect(473, 92, 10, 9); g.fillRect(472, 120, 12, 6); // lighthouse
 		  g.fillStyle = "rgba(120,90,50,0.08)"; for (let k = 0; k < 3000; k++) g.fillRect(r() * W, r() * H, 2, 2); }
-		const ship = (ox, oy, sz, masts, bg) => { // a naive ship portrait: teal ground, a sea, a schooner under sail
-		  const gr = g.createRadialGradient(ox + sz / 2, oy + sz * 0.4, 10, ox + sz / 2, oy + sz / 2, sz * 0.7); gr.addColorStop(0, bg[0]); gr.addColorStop(1, bg[1]); g.fillStyle = gr; g.fillRect(ox, oy, sz, sz);
-		  g.fillStyle = "#2f5a6e"; g.fillRect(ox, oy + sz * 0.68, sz, sz * 0.32); g.strokeStyle = "rgba(240,240,230,0.7)"; g.lineWidth = 1.5;
-		  for (let k = 0; k < 14; k++) { const x = ox + r() * sz, y = oy + sz * 0.7 + r() * sz * 0.25; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 6, y - 3, x + 12, y); g.stroke(); }
-		  const hx = ox + sz * 0.18, hy = oy + sz * 0.66, hl = sz * 0.64; poly([[hx, hy], [hx + hl, hy - 4], [hx + hl - 12, hy + 13], [hx + 10, hy + 13]], "#1d1d1f"); g.fillStyle = "#a8322a"; g.fillRect(hx + 6, hy + 3, hl - 16, 3);
-		  for (let m = 0; m < masts; m++) { const mx = hx + hl * (0.25 + m * 0.5 / Math.max(1, masts - 1)), top = oy + sz * (0.14 + 0.04 * m); g.strokeStyle = "#3a2a1e"; g.lineWidth = 2; g.beginPath(); g.moveTo(mx, hy); g.lineTo(mx, top); g.stroke();
-			for (let k = 0; k < 3; k++) { const y0 = top + 6 + k * sz * 0.14, y1 = y0 + sz * 0.12, sw = sz * (0.09 + k * 0.025) * (masts > 2 ? 0.72 : 1); poly([[mx - sw, y0], [mx + sw, y0], [mx + sw * 1.1, y1], [mx - sw * 1.1, y1]], "#efe8d6"); }
-			poly([[mx, top], [mx + 10, top + 3], [mx, top + 6]], m % 2 ? "#a8322a" : "#e8e4d8"); }
-		  poly([[hx + hl, hy - 4], [hx + hl + 26, hy - 20], [hx + hl - 4, hy - sz * 0.4]], "#e8e1cf"); // jib
-		  g.fillStyle = "rgba(90,70,40,0.1)"; for (let k = 0; k < 900; k++) g.fillRect(ox + r() * sz, oy + r() * sz, 2, 2); };
-		ship(512, 0, 256, 3, ["#8fb8b0", "#4d7f80"]); ship(768, 0, 256, 2, ["#a8c4b8", "#5c8a86"]); ship(512, 256, 256, 3, ["#9cc0c6", "#406c78"]);
+		// three different boats the family knew, each its own naive painting
+		const sky = (ox, oy, sz, c0, c1, sea, hz = 0.66) => { const gr = g.createLinearGradient(0, oy, 0, oy + sz * hz); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.fillRect(ox, oy, sz, sz); g.fillStyle = sea; g.fillRect(ox, oy + sz * hz, sz, sz * (1 - hz)); };
+		const chop = (ox, oy, sz, n, col, y0 = 0.7) => { g.strokeStyle = col; g.lineWidth = 1.5; for (let k = 0; k < n; k++) { const x = ox + r() * sz, y = oy + sz * y0 + r() * sz * (0.98 - y0); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 6, y - 3, x + 12, y); g.stroke(); } };
+		const grain = (ox, oy, sz) => { g.fillStyle = "rgba(90,70,40,0.1)"; for (let k = 0; k < 900; k++) g.fillRect(ox + r() * sz, oy + r() * sz, 2, 2); };
+		const mast = (x, y0, y1, w = 2) => { g.strokeStyle = "#3a2a1e"; g.lineWidth = w; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke(); };
+		{ const ox = 512, oy = 0, S = 256; // 1. the Banks schooner, green hull, gaff sails, a gold evening sky
+		  sky(ox, oy, S, "#e9c98a", "#c98d5a", "#3d5f63", 0.68); g.fillStyle = "rgba(255,240,200,0.5)"; g.beginPath(); g.arc(ox + 196, oy + 150, 22, 0, 7); g.fill();
+		  chop(ox, oy, S, 16, "rgba(255,230,190,0.6)");
+		  const hx = ox + 52, hy = oy + 176; poly([[hx, hy], [hx + 150, hy - 6], [hx + 138, hy + 14], [hx + 12, hy + 14]], "#2f5b3c"); g.fillStyle = "#efe8d6"; g.fillRect(hx + 8, hy + 2, 136, 3);
+		  mast(hx + 50, hy, oy + 44); mast(hx + 104, hy - 3, oy + 36);
+		  poly([[hx + 52, oy + 50], [hx + 52, hy - 8], [hx + 4, hy - 6], [hx + 10, oy + 64]], "#f1e7cf"); // foresail (gaff)
+		  poly([[hx + 106, oy + 42], [hx + 106, hy - 10], [hx + 56, hy - 8], [hx + 62, oy + 58]], "#ece0c4"); // main
+		  poly([[hx + 106, oy + 40], [hx + 150, hy - 10], [hx + 110, hy - 10]], "#f4ecd8"); // jib
+		  g.strokeStyle = "rgba(80,60,40,0.5)"; g.lineWidth = 1; for (const [x, y] of [[hx + 10, oy + 64], [hx + 62, oy + 58]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 42, y - 14); g.stroke(); }
+		  poly([[hx + 104, oy + 36], [hx + 118, oy + 39], [hx + 104, oy + 42]], "#a8322a"); grain(ox, oy, S); }
+		{ const ox = 768, oy = 0, S = 256; // 2. the coastal boat that brought the mail: black hull, white house, red funnel, a grey day and the cliffs
+		  sky(ox, oy, S, "#b9c2c6", "#dfe2df", "#4e6670", 0.64); poly([[ox, oy + 166], [ox, oy + 92], [ox + 30, oy + 84], [ox + 62, oy + 104], [ox + 84, oy + 140], [ox + 96, oy + 166]], "#5d6458"); poly([[ox, oy + 92], [ox + 30, oy + 84], [ox + 52, oy + 96], [ox + 10, oy + 100]], "#e9ece9");
+		  chop(ox, oy, S, 14, "rgba(235,240,240,0.6)", 0.68);
+		  const hx = ox + 80, hy = oy + 178; poly([[hx, hy - 8], [hx + 160, hy - 12], [hx + 150, hy + 14], [hx + 10, hy + 14]], "#1c1c1e"); g.fillStyle = "#a8322a"; g.fillRect(hx + 10, hy + 9, 140, 4);
+		  g.fillStyle = "#f2efe6"; g.fillRect(hx + 46, hy - 32, 72, 22); g.fillRect(hx + 60, hy - 46, 40, 14); g.fillStyle = "#3d4a52"; for (let k = 0; k < 6; k++) g.fillRect(hx + 50 + k * 11, hy - 27, 6, 6);
+		  g.fillStyle = "#c79a3a"; g.fillRect(hx + 102, hy - 74, 14, 30); g.fillStyle = "#a8322a"; g.fillRect(hx + 102, hy - 66, 14, 6); g.fillStyle = "#1c1c1e"; g.fillRect(hx + 102, hy - 78, 14, 6); // funnel
+		  g.fillStyle = "rgba(80,80,80,0.35)"; for (let k = 0; k < 7; k++) { g.beginPath(); g.arc(hx + 104 - k * 11, hy - 86 - k * 3, 6 + k * 2, 0, 7); g.fill(); }
+		  mast(hx + 24, hy - 10, oy + 70, 1.5); mast(hx + 140, hy - 12, oy + 80, 1.5); g.strokeStyle = "rgba(40,40,40,0.6)"; g.lineWidth = 1; g.beginPath(); g.moveTo(hx + 24, oy + 70); g.lineTo(hx + 140, oy + 80); g.stroke();
+		  grain(ox, oy, S); }
+		{ const ox = 512, oy = 256, S = 256; // 3. the sealing steamer jammed in the ice, men out on the pans
+		  sky(ox, oy, S, "#cfdbe3", "#eef1f0", "#3c5866", 0.6);
+		  const hx = ox + 60, hy = oy + 158; poly([[hx, hy - 6], [hx + 140, hy - 10], [hx + 128, hy + 12], [hx + 12, hy + 12]], "#3a2e28");
+		  mast(hx + 22, hy - 8, oy + 70); mast(hx + 74, hy - 8, oy + 58); mast(hx + 126, hy - 10, oy + 76);
+		  for (const [x, y] of [[hx + 22, oy + 82], [hx + 74, oy + 70], [hx + 126, hy - 70]]) { g.fillStyle = "#d9d2c0"; g.fillRect(x - 12, y, 24, 5); }
+		  g.fillStyle = "#1c1c1e"; g.fillRect(hx + 90, hy - 40, 12, 32); g.fillStyle = "rgba(60,60,60,0.4)"; for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(hx + 92 + k * 10, hy - 48 - k * 4, 5 + k * 2, 0, 7); g.fill(); }
+		  g.fillStyle = "#f4f6f6"; for (let k = 0; k < 26; k++) { const x = ox + r() * S, y = oy + S * 0.62 + r() * S * 0.36, w2 = 14 + r() * 40; poly([[x, y], [x + w2, y - 2], [x + w2 - 6, y + 6 + r() * 4], [x + 4, y + 7]], k % 3 ? "#f4f6f6" : "#dfe7ec"); }
+		  g.fillStyle = "#2a2422"; for (let k = 0; k < 9; k++) { const x = ox + 30 + r() * 200, y = oy + 176 + r() * 60; g.fillRect(x, y - 6, 2, 6); }
+		  grain(ox, oy, S); }
 		{ const cx = 896, cy = 384; g.fillStyle = "#f4f2ec"; g.fillRect(768, 256, 256, 256); g.strokeStyle = "#2a4c8c"; // the plate: blue rim pattern, ship in the well
 		  g.lineWidth = 3; for (const rr of [122, 100, 62]) { g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.stroke(); }
 		  for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; g.fillStyle = "#2a4c8c"; g.beginPath(); g.ellipse(cx + Math.cos(a) * 111, cy + Math.sin(a) * 111, 9, 5, a, 0, 7); g.fill(); }
