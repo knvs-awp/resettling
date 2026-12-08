@@ -41,14 +41,25 @@ class Parts {
 		}
 		g.fillStyle = C[4]; g.beginPath(); g.ellipse(w / 2, h / 2, 40, 18, 0, 0, 7); g.fill();
 	}
-	static paintLace(g, w, h) {
-		g.clearRect(0, 0, w, h);
-		g.fillStyle = "rgba(245,242,232,1)";
-		for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 8) { const d = Math.sin(x * 0.12) * Math.cos(y * 0.09); if (d > -0.35) { g.beginPath(); g.arc(x + 4, y + 4, 2.6 + d * 1.2, 0, 7); g.fill(); } }
-		for (let y = 0; y < h; y += 32) { g.fillRect(0, y, w, 3); }
-		g.fillRect(0, 0, 4, h); g.fillRect(w - 4, 0, 4, h);
-		for (let x = 0; x < w; x += 16) { g.beginPath(); g.arc(x + 8, h - 6, 7, 0, Math.PI); g.fill(); }
+	static paintDoily(g, w, h) { // crocheted: close rings of thread, a picot edge
+		g.clearRect(0, 0, w, h); g.fillStyle = "rgba(245,242,232,1)";
+		for (let y = 0; y < h; y += 6) for (let x = (y / 6 % 2) * 3; x < w; x += 6) { g.beginPath(); g.arc(x + 3, y + 3, 2.4, 0, 7); g.fill(); }
+		g.fillStyle = "rgba(0,0,0,1)"; g.globalCompositeOperation = "destination-out"; for (let y = 12; y < h; y += 24) for (let x = 12; x < w; x += 24) { g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill(); }
+		g.globalCompositeOperation = "source-over"; g.fillStyle = "rgba(245,242,232,1)"; g.fillRect(0, 0, w, 3); g.fillRect(0, h - 3, w, 3); g.fillRect(0, 0, 3, h); g.fillRect(w - 3, 0, 3, h);
 	}
+	static paintLace(g, w, h) { // 256 x 512, one curtain drop: a fine sheer net, a small sprig pattern, a hem at the top, a scalloped edge at the bottom
+		g.clearRect(0, 0, w, h);
+		g.fillStyle = "rgba(246,243,234,0.38)"; g.fillRect(0, 0, w, h - 26); // the net itself, mostly see-through
+		g.fillStyle = "rgba(255,253,246,0.22)"; for (let x = 0; x < w; x += 4) g.fillRect(x, 0, 1, h - 26); for (let y = 0; y < h - 26; y += 4) g.fillRect(0, y, w, 1); // mesh
+		g.fillStyle = "rgba(250,248,240,0.75)";
+		for (let y = 40, row = 0; y < h - 50; y += 46, row++) for (let x = (row % 2) * 32 + 16; x < w; x += 64) { // little sprigs, staggered
+			for (let k = 0; k < 5; k++) { const a = k * 1.2566 - 1.57; g.beginPath(); g.ellipse(x + Math.cos(a) * 6, y + Math.sin(a) * 6, 4, 2.2, a, 0, 7); g.fill(); }
+			g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill(); }
+		g.fillStyle = "rgba(250,248,240,0.85)"; g.fillRect(0, 0, w, 10); // hem + rod pocket
+		for (let x = 0; x < w; x += 32) { g.beginPath(); g.moveTo(x, h - 26); g.quadraticCurveTo(x + 16, h - 2, x + 32, h - 26); g.fill(); } // scallops
+		g.fillRect(0, h - 30, w, 5);
+	}
+
 
 	// ---------- OUR HOUSE: the last lit one. A one-storey outport bungalow in old red clapboard. You come in the back
 	// way like everybody does: the porch (boots, coats, woodbox), then the kitchen (cookstove with the kettle on, the
@@ -57,7 +68,7 @@ class Parts {
 	_buildHome(x, z, yaw) {
 		const K = this._newKit(), rnd = K.rnd, { add, sub, mul, norm, cross } = ResettlingBlockout.KV, cl = (v) => Math.min(1, Math.max(0, v));
 		const G = () => ({ p: [], n: [], uv: [], c: [], i: [] });
-		const IN = { pine: G(), rose: G(), stripe: G(), lino: G(), floor: G(), rug: G(), runner: G(), pics: G(), lace: G(), cloth: G(), glass: G(), glassDark: G(),
+		const IN = { pine: G(), rose: G(), stripe: G(), lino: G(), floor: G(), rug: G(), runner: G(), pics: G(), lace: G(), doily: G(), cloth: G(), glass: G(), glassDark: G(),
 					 quilt: G(), afghan: G(), oil: G(), card: G(), mirror: G(), glow: G(), varnish: G(), china: G(), metal: G(), fabric: G(), news: G(), art: G(), shade: G(), mail: G() };
 		const fr = this._kFrame(x, z, yaw), L = (a, y, c) => fr.p(a, y, c), O = L(0, 0, 0);
 		const Hl = (a, c) => { const P = L(a, 0, c); return this._H(P[0], P[2]); };
@@ -264,7 +275,7 @@ class Parts {
 			const nu = folds * 4, nv = 4, ids = [];
 			for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
 				const s = i / nu, tt = j / nv, uu = ua + (ub - ua) * s, wav = 0.022 * Math.sin(s * folds * Math.PI * 2) * (0.7 + 0.3 * tt);
-				ids.push(this._kv(g, Pf(uu, ytop - (ytop - ybot) * tt, offF(wav)), lace ? [(uu - ua) / 0.32, tt] : [uu, tt], col));
+				ids.push(this._kv(g, Pf(uu, ytop - (ytop - ybot) * tt, offF(wav)), lace ? [(uu - ua) / 0.5, tt] : [uu, tt], col));
 			}
 			const id = (i, j) => ids[i * (nv + 1) + j];
 			for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) g.i.push(id(i, j), id(i, j + 1), id(i + 1, j + 1), id(i, j), id(i + 1, j + 1), id(i + 1, j));
@@ -579,7 +590,7 @@ class Parts {
 				rb(IN.fabric, sfF, cx, F + 0.47, 0.06, cw / 2 - 0.01, 0.08, 0.36, c2, 0.45, 14, 8);
 				rb(IN.fabric, sfF, cx, F + 0.8, -0.2, cw / 2 - 0.01, 0.23, 0.08, c2, 0.45, 14, 8);
 				const qa = sfF.p(cx - 0.16, F + 1.035, -0.24), qb = sfF.p(cx + 0.16, F + 1.035, -0.24), qc = sfF.p(cx + 0.16, F + 0.86, -0.115), qd = sfF.p(cx - 0.16, F + 0.86, -0.115);
-				this._kQuad(IN.lace, [qa, qb, qc, qd], [[0, 0], [1, 0], [1, 0.55], [0, 0.55]], [1, 1, 1], sfF.Z); // antimacassars
+				this._kQuad(IN.doily, [qa, qb, qc, qd], [[0, 0], [1, 0], [1, 0.55], [0, 0.55]], [1, 1, 1], sfF.Z); // antimacassars
 			}
 			for (const [a, c] of [[-(hw - 0.08), -0.36], [hw - 0.08, -0.36], [-(hw - 0.08), 0.36], [hw - 0.08, 0.36]]) lathe(IN.varnish, sfF, a, c, [[0.028, F], [0.024, F + 0.07], [0.035, F + 0.13]], 8, DARKW);
 			fcol(sfF, 0, F + 0.4, 0, hw, 0.4, 0.42);
@@ -590,7 +601,7 @@ class Parts {
 		  rb(IN.varnish, ft, 0, F + 0.42, 0, 0.5, 0.02, 0.27, CT, 0.2);
 		  for (const [a, c] of [[-0.44, -0.21], [0.44, -0.21], [-0.44, 0.21], [0.44, 0.21]]) lathe(IN.varnish, ft, a, c, [[0.02, F], [0.024, F + 0.1], [0.03, F + 0.2], [0.02, F + 0.3], [0.028, F + 0.4]], 8, CT);
 		  bx(IN.varnish, ft, 0, F + 0.12, 0, 0.9, 0.02, 0.44, CT);
-		  this._kQuad(IN.lace, [ft.p(-0.2, F + 0.443, -0.2), ft.p(0.2, F + 0.443, -0.2), ft.p(0.2, F + 0.443, 0.2), ft.p(-0.2, F + 0.443, 0.2)], [[0, 0], [1.25, 0], [1.25, 1], [0, 1]], [1, 1, 1], [0, 1, 0]);
+		  this._kQuad(IN.doily, [ft.p(-0.2, F + 0.443, -0.2), ft.p(0.2, F + 0.443, -0.2), ft.p(0.2, F + 0.443, 0.2), ft.p(-0.2, F + 0.443, 0.2)], [[0, 0], [1.25, 0], [1.25, 1], [0, 1]], [1, 1, 1], [0, 1, 0]);
 		  lathe(K.paint, ft, 0, 0, [[0.04, F + 0.445], [0.05, F + 0.46], [0.09, F + 0.5], [0.1, F + 0.52], [0.098, F + 0.525]], 14, [0.72, 0.42, 0.14]);
 		  for (let k = 0; k < 5; k++) rbw(K.paint, ft.p((rnd() - 0.5) * 0.08, F + 0.51, (rnd() - 0.5) * 0.08), ft.X, ft.Y, ft.Z, 0.018, 0.012, 0.018, [[0.8, 0.2, 0.2], [0.9, 0.85, 0.3], [0.3, 0.6, 0.3]][k % 3], 0.8, 8, 4);
 		  bx(K.paint, ft, 0.3, F + 0.444, 0.08, 0.17, 0.004, 0.23, [0.85, 0.78, 0.55]); }
@@ -604,7 +615,7 @@ class Parts {
 		  for (const y of [0.72, 0.64]) rbw(IN.china, ftv.p(0.36, F + y, 0.28), ftv.X, ftv.Y, ftv.Z, 0.025, 0.025, 0.015, [0.85, 0.82, 0.72], 0.8, 10, 5);
 		  rbw(K.paint, ftv.p(0.1, F + 0.86, -0.05), ftv.X, ftv.Y, ftv.Z, 0.06, 0.025, 0.05, BLACK, 0.6, 10, 5);
 		  for (const s of [-1, 1]) log(IN.metal, ftv.p(0.1, F + 0.87, -0.05), ftv.p(0.1 + s * 0.28, F + 1.35, -0.12), 0.004, CHROME, 4);
-		  this._kQuad(IN.lace, [ftv.p(-0.42, F + 0.834, -0.2), ftv.p(-0.02, F + 0.834, -0.2), ftv.p(-0.02, F + 0.834, 0.22), ftv.p(-0.42, F + 0.834, 0.22)], [[0, 0], [1.25, 0], [1.25, 1], [0, 1]], [1, 1, 1], [0, 1, 0]);
+		  this._kQuad(IN.doily, [ftv.p(-0.42, F + 0.834, -0.2), ftv.p(-0.02, F + 0.834, -0.2), ftv.p(-0.02, F + 0.834, 0.22), ftv.p(-0.42, F + 0.834, 0.22)], [[0, 0], [1.25, 0], [1.25, 1], [0, 1]], [1, 1, 1], [0, 1, 0]);
 		  standPic(ftv, -0.22, F + 0.836, 0.02, 0.18, 0.23, 8, "gilt");
 		  fcol(ftv, 0, F + 0.42, 0, 0.5, 0.42, 0.28); }
 		// china cabinet on the left wall: the good dishes, cups on hooks, figurines, photos standing on top
@@ -698,7 +709,7 @@ class Parts {
 		  for (const a of [-0.38, 0.38]) log(IN.varnish, fdr.p(a, F + 0.88, -0.18), fdr.p(a, F + 1.65, -0.18), 0.02, DC, 6);
 		  pic(fdr.p(0, F + 1.3, -0.18), fdr.Z, 0.66, 0.74, 0, "dark", 0);
 		  this._kQuad(IN.mirror, [fdr.p(-0.29, F + 1.63, -0.165), fdr.p(0.29, F + 1.63, -0.165), fdr.p(0.29, F + 0.97, -0.165), fdr.p(-0.29, F + 0.97, -0.165)], [[0, 0], [1, 0], [1, 1], [0, 1]], [1, 1, 1], fdr.Z);
-		  this._kQuad(IN.lace, [fdr.p(-0.32, F + 0.884, -0.12), fdr.p(0.32, F + 0.884, -0.12), fdr.p(0.32, F + 0.884, 0.2), fdr.p(-0.32, F + 0.884, 0.2)], [[0, 0], [2, 0], [2, 1], [0, 1]], [1, 1, 1], [0, 1, 0]);
+		  this._kQuad(IN.doily, [fdr.p(-0.32, F + 0.884, -0.12), fdr.p(0.32, F + 0.884, -0.12), fdr.p(0.32, F + 0.884, 0.2), fdr.p(-0.32, F + 0.884, 0.2)], [[0, 0], [2, 0], [2, 1], [0, 1]], [1, 1, 1], [0, 1, 0]);
 		  rb(IN.fabric, fdr, -0.28, F + 0.92, 0.05, 0.1, 0.04, 0.07, [0.5, 0.12, 0.16], 0.3, 12, 6);
 		  for (const [a, col] of [[0.05, [0.85, 0.75, 0.6]], [0.12, [0.7, 0.8, 0.85]]]) lathe(K.paint, fdr, a, 0.08, [[0.025, F + 0.885], [0.03, F + 0.93], [0.012, F + 0.96], [0.015, F + 0.99], [0, F + 1.0]], 8, col);
 		  standPic(fdr, 0.32, F + 0.885, 0.04, 0.16, 0.21, 8, "gilt", 10);
@@ -824,12 +835,14 @@ class Parts {
 	_homeMats() {
 		const M = this._mats;
 		if (M.t_homePine) return { pine: M.t_homePine, rose: M.t_homeRose, stripe: M.t_homeStripe, lino: M.t_homeLino, floor: M.t_homeFloor, rug: M.t_homeRug, runner: M.t_homeRunner, pics: M.t_homePics,
-			lace: M.t_homeLace, cloth: M.t_homeCloth, glass: M.t_homeGlass, glassDark: M.t_homeGlassDark, quilt: M.t_homeQuilt, afghan: M.t_homeAfghan, oil: M.t_homeOil, card: M.t_homeCard, mirror: M.t_homeMirror, glow: M.t_homeGlow,
+			lace: M.t_homeLace, doily: M.t_homeDoily, cloth: M.t_homeCloth, glass: M.t_homeGlass, glassDark: M.t_homeGlassDark, quilt: M.t_homeQuilt, afghan: M.t_homeAfghan, oil: M.t_homeOil, card: M.t_homeCard, mirror: M.t_homeMirror, glow: M.t_homeGlow,
 			varnish: M.t_homeVarnish, china: M.t_homeChina, metal: M.t_homeMetal, fabric: M.t_homeFabric, news: M.t_homeNews, art: M.t_homeArt, shade: M.t_homeShade, mail: M.t_homeMail };
 		const mk = (key, tex, opts = {}) => {
 			const m = new pc.StandardMaterial(); m.diffuse = new pc.Color(1, 1, 1); m.diffuseVertexColor = true; if (tex) m.diffuseMap = tex;
 			m.useMetalness = true; m.metalness = opts.metal ?? 0; m.gloss = opts.gloss ?? 0.3;
 			if (opts.alpha) { m.opacityMap = tex; m.opacityMapChannel = "a"; m.alphaTest = 0.35; }
+			if (opts.sheer) { m.opacityMap = tex; m.opacityMapChannel = "a"; m.blendType = pc.BLEND_NORMAL; m.depthWrite = false; m.cull = pc.CULLFACE_NONE; // see-through net, glows a little with the room light so it reads from outside at night
+				m.emissive = new pc.Color(1, 0.92, 0.78); m.emissiveMap = tex; m.emissiveIntensity = 0.3; }
 			if (opts.alpha || opts.twoSided) { m.cull = pc.CULLFACE_NONE; m.twoSidedLighting = true; }
 			m.update(); return (M[key] = m);
 		};
@@ -842,7 +855,8 @@ class Parts {
 		mk("t_homeRug", tex("homeRug", 512, 384, P.paintRug), { alpha: true, gloss: 0.1 });
 		mk("t_homeRunner", tex("homeRunner", 128, 256, P.paintRunner), { gloss: 0.1 });
 		mk("t_homePics", tex("homePics2", 1024, 1024, P.paintPics), { gloss: 0.55 });
-		mk("t_homeLace", tex("homeLace", 128, 256, P.paintLace), { alpha: true, gloss: 0.1 });
+		mk("t_homeLace", tex("homeLace", 256, 512, P.paintLace), { sheer: true, gloss: 0.1 });
+		mk("t_homeDoily", tex("homeDoily", 128, 256, P.paintDoily), { alpha: true, gloss: 0.1 });
 		mk("t_homeCloth", null, { twoSided: true, gloss: 0.12 });
 		mk("t_homeQuilt", tex("homeQuilt", 512, 512, P.paintQuilt), { twoSided: true, gloss: 0.1 });
 		mk("t_homeAfghan", tex("homeAfghan", 512, 512, P.paintAfghan), { twoSided: true, gloss: 0.08 });
