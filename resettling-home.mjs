@@ -58,7 +58,7 @@ class Parts {
 		const K = this._newKit(), rnd = K.rnd, { add, sub, mul, norm, cross } = ResettlingBlockout.KV, cl = (v) => Math.min(1, Math.max(0, v));
 		const G = () => ({ p: [], n: [], uv: [], c: [], i: [] });
 		const IN = { pine: G(), rose: G(), stripe: G(), lino: G(), floor: G(), rug: G(), runner: G(), pics: G(), lace: G(), cloth: G(), glass: G(), glassDark: G(),
-					 quilt: G(), afghan: G(), oil: G(), card: G(), mirror: G(), glow: G(), varnish: G(), china: G(), metal: G(), fabric: G(), news: G(), art: G(), shade: G() };
+					 quilt: G(), afghan: G(), oil: G(), card: G(), mirror: G(), glow: G(), varnish: G(), china: G(), metal: G(), fabric: G(), news: G(), art: G(), shade: G(), mail: G() };
 		const fr = this._kFrame(x, z, yaw), L = (a, y, c) => fr.p(a, y, c), O = L(0, 0, 0);
 		const Hl = (a, c) => { const P = L(a, 0, c); return this._H(P[0], P[2]); };
 		const HW = 4.5, HD = 3.75, T = 0.16, PT = 0.1, F = this._H(x, z, true) + 0.35, CEIL = F + 2.45, E = F + 2.75, RIDGE = E + 2.25;
@@ -543,6 +543,14 @@ class Parts {
 		  { const ra = 0.12 * Math.PI, A = norm(ft.d(Math.cos(ra), 0, Math.sin(ra))), Cc = norm(cross(A, ft.Y)), o = at(0.1, 0.003, -0.02), P = (u, v, y = 0) => add(add(add(o, mul(A, u)), mul(Cc, v)), [0, y, 0]);
 		    subQuad(IN.news, [P(-0.15, -0.105), P(0.15, -0.105), P(0.15, 0.105), P(-0.15, 0.105)], [[0, 0], [0.5, 0], [0.5, 1], [0, 1]], [1, 1, 1], [0, 1, 0], 0.05);
 		    subQuad(IN.news, [P(-0.148, -0.104, 0.004), P(0.15, -0.104, 0.005), P(0.15, 0.104, 0.024), P(-0.148, 0.104, 0.004)], [[0.5, 0], [1, 0], [1, 1], [0.5, 1]], [0.96, 0.96, 0.94], [0, 1, 0], 0.05); }
+		  // the mail: a bundle tied with twine (a letter from away on top, the government envelope under it), and a postcard from the ones who already went
+		  { const paper = (a, c, rot, w, d, y, uv) => { const A = norm(ft.d(Math.cos(rot), 0, Math.sin(rot))), Cc = norm(cross(A, ft.Y)), o = at(a, y, c), P = (u, v, h = 0) => add(add(add(o, mul(A, u)), mul(Cc, v)), [0, h, 0]);
+		      subQuad(IN.mail, [P(-w / 2, -d / 2), P(w / 2, -d / 2), P(w / 2, d / 2), P(-w / 2, d / 2)], [[uv[0], uv[1]], [uv[2], uv[1]], [uv[2], uv[3]], [uv[0], uv[3]]], [1, 1, 1], [0, 1, 0], 0.04); return P; };
+		    paper(0.53, 0.03, 0.38, 0.17, 0.1, 0.002, [0.002, 0.002, 0.498, 0.623].map((v, k) => (k % 2 ? v : v + 0.5)));
+		    const top = paper(0.515, 0.02, 0.26, 0.16, 0.1, 0.006, [0.002, 0.002, 0.498, 0.623]);
+		    for (const u of [-0.035, 0.03]) tube(IN.fabric, [top(u, -0.056, -0.006), top(u, -0.05, 0.003), top(u, 0.05, 0.003), top(u, 0.056, -0.006)], () => 0.0016, [0.78, 0.68, 0.5], 6);
+		    tube(IN.fabric, [top(-0.035, 0.0, 0.004), top(-0.002, 0.012, 0.005), top(0.03, 0.0, 0.004)], () => 0.0016, [0.78, 0.68, 0.5], 6); // the knot
+		    paper(-0.52, -0.27, -0.25, 0.14, 0.09, 0.002, [0.002, 0.627, 0.342, 0.998]); }
 		  fcol(ft, 0, F + 0.4, 0, 0.66, 0.4, 0.42); }
 		// shelf in the corner by the front window: photos standing, a china dog
 		{ const sh = sf(-0.22, 3.0, 90);
@@ -818,7 +826,7 @@ class Parts {
 		const M = this._mats;
 		if (M.t_homePine) return { pine: M.t_homePine, rose: M.t_homeRose, stripe: M.t_homeStripe, lino: M.t_homeLino, floor: M.t_homeFloor, rug: M.t_homeRug, runner: M.t_homeRunner, pics: M.t_homePics,
 			lace: M.t_homeLace, cloth: M.t_homeCloth, glass: M.t_homeGlass, glassDark: M.t_homeGlassDark, quilt: M.t_homeQuilt, afghan: M.t_homeAfghan, oil: M.t_homeOil, card: M.t_homeCard, mirror: M.t_homeMirror, glow: M.t_homeGlow,
-			varnish: M.t_homeVarnish, china: M.t_homeChina, metal: M.t_homeMetal, fabric: M.t_homeFabric, news: M.t_homeNews, art: M.t_homeArt, shade: M.t_homeShade };
+			varnish: M.t_homeVarnish, china: M.t_homeChina, metal: M.t_homeMetal, fabric: M.t_homeFabric, news: M.t_homeNews, art: M.t_homeArt, shade: M.t_homeShade, mail: M.t_homeMail };
 		const mk = (key, tex, opts = {}) => {
 			const m = new pc.StandardMaterial(); m.diffuse = new pc.Color(1, 1, 1); m.diffuseVertexColor = true; if (tex) m.diffuseMap = tex;
 			m.useMetalness = true; m.metalness = opts.metal ?? 0; m.gloss = opts.gloss ?? 0.3;
@@ -849,12 +857,36 @@ class Parts {
 		mk("t_homeNews", tex("homeNews", 512, 256, P.paintNews), { gloss: 0.08, twoSided: true });
 		M.t_homeFabric.diffuseMapTiling = new pc.Vec2(4, 4); M.t_homeFabric.update(); // finer weave on small things (pillows read as wood grain otherwise)
 		mk("t_homeArt", tex("homeArt", 1024, 512, P.paintArt), { gloss: 0.5 });
+		mk("t_homeMail", tex("homeMail", 512, 256, P.paintMail), { gloss: 0.12, twoSided: true });
 		mk("t_homeShade", null, { gloss: 0.1, twoSided: true }); M.t_homeShade.emissive = new pc.Color(1, 0.72, 0.42); M.t_homeShade.emissiveIntensity = 0.55; M.t_homeShade.update(); // a lit lampshade
 		const glass = (key, emi, op) => { const gl = new pc.StandardMaterial(); gl.diffuse = new pc.Color(0.1, 0.1, 0.1); if (emi) { gl.emissive = new pc.Color(1, 0.78, 0.48); gl.emissiveIntensity = emi; }
 			gl.opacity = op; gl.blendType = pc.BLEND_NORMAL; gl.depthWrite = false; gl.cull = pc.CULLFACE_NONE; gl.useMetalness = true; gl.metalness = 0; gl.gloss = 0.92; gl.update(); return (M[key] = gl); };
 		glass("t_homeGlass", 0.35, 0.3); glass("t_homeGlassDark", 0, 0.35);
 		const gw = new pc.StandardMaterial(); gw.diffuse = new pc.Color(0, 0, 0); gw.emissive = new pc.Color(1, 0.5, 0.15); gw.emissiveIntensity = 2.2; gw.update(); M.t_homeGlow = gw;
 		return this._homeMats();
+	}
+	static paintMail(g, w, h) { // 512 x 256: a letter from away (top left), the government envelope (top right), a postcard from Toronto (bottom left)
+		let s = 1965; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+		const scrawl = (x, y, len) => { g.beginPath(); g.moveTo(x, y); let px = x; while (px < x + len) { const wd = 4 + r() * 4, ht = r() < 0.18 ? 11 : 5 + r() * 2; g.quadraticCurveTo(px + wd * 0.2, y - ht, px + wd * 0.5, y - ht * 0.6); g.quadraticCurveTo(px + wd * 0.8, y, px + wd, y); px += wd; if (r() < 0.14) { px += 6; g.moveTo(px, y); } } g.stroke(); }; // loopy cursive
+		g.fillStyle = "#efe6cf"; g.fillRect(0, 0, 256, 160); // envelope from away: cream paper, ink address, a 5 cent stamp, a postmark
+		g.strokeStyle = "rgba(120,100,70,0.35)"; g.strokeRect(2, 2, 252, 156);
+		g.fillStyle = "#b8352c"; g.fillRect(196, 10, 46, 54); g.fillStyle = "#f3ead6"; for (let k = 0; k < 12; k++) { for (const [x, y] of [[196 + k * 4, 10], [196 + k * 4, 64], [196, 10 + k * 4.5], [242, 10 + k * 4.5]]) { g.beginPath(); g.arc(x, y, 1.6, 0, 7); g.fill(); } }
+		g.fillStyle = "#f3ead6"; g.font = "bold 9px Georgia, serif"; g.textAlign = "center"; g.fillText("CANADA", 219, 22); g.font = "bold 22px Georgia, serif"; g.fillText("5", 219, 52);
+		g.strokeStyle = "rgba(40,40,60,0.75)"; g.lineWidth = 1.5; g.beginPath(); g.arc(182, 42, 20, 0, 7); g.stroke(); g.font = "7px Arial"; g.fillStyle = "rgba(40,40,60,0.8)"; g.fillText("TORONTO", 182, 38); g.fillText("1967", 182, 50);
+		for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(204, 30 + k * 7); g.lineTo(250, 30 + k * 7); g.stroke(); }
+		g.strokeStyle = "#1f2a4a"; g.lineWidth = 1.4; scrawl(70, 86, 110); scrawl(70, 104, 90); g.fillStyle = "#1f2a4a"; g.textAlign = "left"; g.font = "italic 13px Georgia, serif"; g.fillText("Placentia Bay, Nfld.", 70, 128);
+		g.fillStyle = "#d9c69c"; g.fillRect(256, 0, 256, 160); // the government one: manila, OHMS, typed
+		g.fillStyle = "#2a2a2a"; g.textAlign = "left"; g.font = "bold 10px Courier New, monospace"; g.fillText("ON HER MAJESTY'S SERVICE", 266, 18);
+		g.font = "9px Courier New, monospace"; g.fillText("DEPARTMENT OF FISHERIES", 266, 32); g.fillText("Household Resettlement Division", 266, 43); g.fillText("St. John's, Newfoundland", 266, 54);
+		g.strokeStyle = "#2a2a2a"; g.lineWidth = 1.5; g.strokeRect(440, 10, 62, 30); g.font = "bold 8px Arial"; g.textAlign = "center"; g.fillText("POSTAGE PAID", 471, 22); g.fillText("PORT PAYE", 471, 33);
+		g.textAlign = "left"; g.font = "11px Courier New, monospace"; g.fillText("THE HEAD OF HOUSEHOLD", 330, 98); g.fillText("PLACENTIA BAY, NFLD.", 330, 113);
+		g.fillStyle = "rgba(160,40,30,0.8)"; g.font = "bold 12px Arial"; g.save(); g.translate(296, 150); g.rotate(-0.06); g.fillText("IMPORTANT  -  PETITION ENCLOSED", 0, 0); g.restore();
+		{ const x0 = 0, y0 = 160, W = 176, H = 96, sky = g.createLinearGradient(0, y0, 0, y0 + 60); sky.addColorStop(0, "#7fb3d9"); sky.addColorStop(1, "#d8e6ee"); g.fillStyle = sky; g.fillRect(x0, y0, W, H); // postcard: the city they went to
+		  g.fillStyle = "#2f6e95"; g.fillRect(x0, y0 + 70, W, 26);
+		  for (let k = 0; k < 14; k++) { const bw = 8 + r() * 10, bh = 18 + r() * 34, bx = x0 + 4 + k * 12; g.fillStyle = ["#8a8f96", "#b9a888", "#6d7378", "#c4b9a2"][k % 4]; g.fillRect(bx, y0 + 70 - bh, bw, bh); g.fillStyle = "rgba(255,240,180,0.7)"; for (let q = 0; q < 6; q++) g.fillRect(bx + 2 + (q % 2) * 4, y0 + 74 - bh + Math.floor(q / 2) * 7, 2, 3); }
+		  g.fillStyle = "#f4efe2"; g.fillRect(x0, y0, W, 17); g.fillStyle = "#b8352c"; g.font = "bold italic 12px Georgia, serif"; g.textAlign = "center"; g.fillText("Greetings from Toronto", x0 + W / 2, y0 + 13);
+		  g.strokeStyle = "#f4efe2"; g.lineWidth = 4; g.strokeRect(x0 + 2, y0 + 2, W - 4, H - 4); }
+		g.fillStyle = "rgba(110,90,60,0.06)"; for (let k = 0; k < 2500; k++) g.fillRect(r() * w, r() * h, 2, 2);
 	}
 	static paintArt(g, w, h) { // left: the outport painting (512 x 340). right: three ship portraits + the blue-and-white plate (256 cells)
 		let s = 1949; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, poly = (pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); };
