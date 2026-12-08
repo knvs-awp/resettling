@@ -468,7 +468,7 @@ class Parts {
 					if (inDoor(u, u1) && v1 <= DH + 0.01) return;
 					const pm = [0.04, 0.07, 0.12, 0.05, 0.03][ri] * (w.gable ? 0.6 : 1);
 					// keep the sheets flat and present behind the door and the NO LOITERING sign
-					const protect = (w.front && u < 2.4 && ri < 2) || (w === walls[2] && u >= 0.5 && u < 4 && ri < 2);
+					const protect = (w.front && u < 2.4 && ri < 2) || (w === walls[2] && u >= 0.5 && u < 4 && ri < 2) || (w.front && ri === 2 && u1 > W / 2 - 4 && u < W / 2 + 4); // ...and behind the COD PLANT letters
 					const r1 = rnd(), r2 = rnd(), r3 = rnd();
 					if (!protect && r1 < pm) return; // missing sheet
 					const bend = !protect && r2 < 0.07 ? 0.15 + r3 * 0.4 : 0, off = rnd() * 0.025;
@@ -1296,7 +1296,68 @@ class Parts {
 			this.warn?.("boats: " + err);
 			for (const [x, z, yaw] of [[-62, -9, 20], [-56, -7, -10], [-50, -8, 35], [-12, -7, 10]]) this._box(P.white, x, this._H(x, z) - 0.2, z, 1.8, 1, 5, yaw);
 		}
+		try { this._shoreYard(kit); } catch (err) { this.warn?.("shore yard: " + err); }
 		try { this._finishKit(kit); } catch (err) { this.warn?.("stage meshes: " + err); }
+	}
+	// the strip of shore between the road and the stages: where the fish was made. a flake for drying cod, a slipway and its capstan,
+	// a twine store, the winter's wood, a fence, a clothesline nobody took in
+	_shoreYard(K) {
+		let sd = 8317; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+		const { add, mul } = ResettlingBlockout.KV, H = (x, z) => this._H(x, z);
+		const wood = (k = 1) => { const v = (0.78 + rnd() * 0.22) * k; return [v * 0.62, v * 0.57, v * 0.5]; };
+		const post = (x, z, h, r = 0.07, lean = 0) => { const y = H(x, z); this._kLog(K.wood, [x, y - 0.3, z], [x + lean, y + h, z + lean * 0.5], r, () => wood(0.9), 6); return y + h; };
+		const snowTop = (O, U, V, th = 0.05) => this._kSnow(K.snow, O, U, V, [0, 1, 0], Math.max(2, Math.round(Math.hypot(...U) * 2)), Math.max(2, Math.round(Math.hypot(...V) * 2)), (a, b, B) => th * (0.4 + this._fbm(B[0] * 2, B[2] * 2)));
+		// --- the fish flake: a waist-high platform of poles and boughs where the salt cod was spread to dry ---
+		{ const fr = this._kFrame(-27, -6, 4), FL = 8, FD = 3.2, base = Math.max(H(-31, -6), H(-23, -6)) + 0.95, L = (x, z, y = base) => fr.p(x, y, z);
+		  for (let x = -FL / 2; x <= FL / 2 + 0.01; x += 2) for (const z of [-FD / 2, 0, FD / 2]) { const P = L(x, z); const y = H(P[0], P[2]); this._kLog(K.wood, [P[0], y - 0.3, P[2]], [P[0], base, P[2]], 0.06, () => wood(0.85), 6); }
+		  for (const z of [-FD / 2, 0, FD / 2]) this._kLog(K.wood, L(-FL / 2 - 0.3, z, base + 0.03), L(FL / 2 + 0.3, z, base + 0.03), 0.06, () => wood(0.95), 6);
+		  for (let x = -FL / 2; x <= FL / 2; x += 0.22) { const j = (rnd() - 0.5) * 0.08; this._kBeam(K.wood, L(x + j, -FD / 2 - 0.15, base + 0.09), L(x - j, FD / 2 + 0.15, base + 0.09), 0.05, 0.03, wood(0.8 + rnd() * 0.3)); } // longers
+		  for (let x = -FL / 2; x < FL / 2; x += 0.5 + rnd()) if (rnd() < 0.55) snowTop(L(x, -FD / 2, base + 0.1), fr.d(0.6 + rnd() * 0.8, 0, 0), fr.d(0, 0, FD), 0.07); }
+		// --- slipway into the water and the capstan that hauled the boats up it ---
+		{ const fr = this._kFrame(-38, 0, 0);
+		  for (const x of [-0.7, 0.7]) { const A = fr.p(x, 0, -3.5), B = fr.p(x, 0, 3.5); this._kLog(K.wood, [A[0], H(A[0], A[2]) + 0.05, A[2]], [B[0], Math.min(H(B[0], B[2]), -0.4) + 0.05, B[2]], 0.1, () => wood(0.7), 6); }
+		  for (let z = -3.2; z < 3.4; z += 0.9) { const A = fr.p(-1, 0, z), B = fr.p(1, 0, z), y = H((A[0] + B[0]) / 2, A[2]) + 0.02; this._kBeam(K.wood, [A[0], Math.max(y, -0.45), A[2]], [B[0], Math.max(y, -0.45), B[2]], 0.18, 0.08, wood(0.7)); }
+		  const cx = -38, cz = -5.2, cy = H(cx, cz);
+		  this._kLog(K.wood, [cx, cy - 0.2, cz], [cx, cy + 0.9, cz], 0.28, () => wood(0.75), 10);
+		  this._kLog(K.wood, [cx, cy + 0.9, cz], [cx, cy + 1.0, cz], 0.36, () => wood(0.8), 10);
+		  for (const a of [0, Math.PI / 2]) this._kBeam(K.wood, [cx - Math.cos(a) * 1.2, cy + 0.78, cz - Math.sin(a) * 1.2], [cx + Math.cos(a) * 1.2, cy + 0.78, cz + Math.sin(a) * 1.2], 0.08, 0.08, wood(0.85)); // capstan bars
+		  this._kLog(K.rope, [cx, cy + 0.5, cz + 0.28], [cx, cy + 0.15, cz + 3], 0.025, () => [0.55, 0.47, 0.35], 5); // the hauling rope, slack in the snow
+		  snowTop([cx - 0.36, cy + 1.0, cz - 0.36], [0.72, 0, 0], [0, 0, 0.72], 0.06); }
+		// --- the twine store: a little shed for nets and gear, ochre, door shut with a stick ---
+		{ const sx = -19, sz = -3.5, fr = this._kFrame(sx, sz, -12), W = 3.2, D = 4, WH = 2.3, y0 = Math.min(H(...fr.p(-W / 2, 0, -D / 2).filter((_, i) => i !== 1)), H(...fr.p(W / 2, 0, D / 2).filter((_, i) => i !== 1))) - 0.1;
+		  const OC = [0.62, 0.42, 0.2], TR = [0.88, 0.86, 0.8];
+		  for (let y = y0; y < y0 + WH; y += 0.2) { const k = 0.9 + rnd() * 0.15; this._kLBox(K.clap, fr, 0, y + 0.1, 0, W, 0.21, D, OC.map((v) => v * k)); }
+		  for (let k = 0; k < 8; k++) { const t = k / 8, yh = y0 + WH + 1.1 * (1 - Math.abs(t * 2 - 1)); this._kLBox(K.clap, fr, -W / 2 + W * (t + 1 / 16), (y0 + WH + yh) / 2, D / 2 - 0.02, W / 8, Math.max(0.05, yh - y0 - WH), 0.06, OC); this._kLBox(K.clap, fr, -W / 2 + W * (t + 1 / 16), (y0 + WH + yh) / 2, -D / 2 + 0.02, W / 8, Math.max(0.05, yh - y0 - WH), 0.06, OC); }
+		  const { cross, norm, sub } = ResettlingBlockout.KV;
+		  for (const sg of [-1, 1]) { // roof planes: dark felt, overhanging, snow on each
+		    const A = fr.p(sg * (W / 2 + 0.3), y0 + WH - 0.12, 0), B = fr.p(0, y0 + WH + 1.15, 0), Ax = norm(sub(B, A)), ln = Math.hypot(...sub(B, A)), Bx = norm(cross(fr.Z, Ax));
+		    const up = Bx[1] < 0 ? mul(Bx, -1) : Bx;
+		    this._kBox(K.wood, add(mul(add(A, B), 0.5), mul(up, 0.04)), Ax, up, fr.Z, ln / 2, 0.04, D / 2 + 0.3, [0.28, 0.26, 0.25]);
+		    snowTop(add(add(A, mul(up, 0.09)), fr.d(0, 0, -D / 2 - 0.3)), sub(B, A), fr.d(0, 0, D + 0.6), 0.1); }
+		  this._kLBox(K.paint, fr, 0.2, y0 + 0.95, D / 2 + 0.04, 0.9, 1.85, 0.06, [0.25, 0.32, 0.3]); // door
+		  for (const x of [-0.27, 0.67]) this._kLBox(K.paint, fr, x, y0 + 0.95, D / 2 + 0.07, 0.08, 1.95, 0.04, TR);
+		  this._kBeam(K.wood, fr.p(0.75, y0 + 0.9, D / 2 + 0.1), fr.p(1.2, y0 - 0.05, D / 2 + 0.9), 0.04, 0.04, wood(0.9)); // the stick holding it shut
+		  this._kLBox(K.paint, fr, -W / 2 - 0.04, y0 + 1.5, 0.4, 0.06, 0.6, 0.7, [0.12, 0.14, 0.15]); this._kLBox(K.paint, fr, -W / 2 - 0.07, y0 + 1.5, 0.4, 0.04, 0.68, 0.78, TR); // side window
+		  for (let k = 0; k < 4; k++) { const P = fr.p(W / 2 + 0.5, 0, -1.2 + k * 0.75); const y = H(P[0], P[2]); this._kLog(K.wood, [P[0], y, P[2]], [P[0], y + 0.75, P[2]], 0.28, () => (k % 2 ? [0.32, 0.3, 0.28] : [0.45, 0.34, 0.22]), 10); snowTop([P[0] - 0.25, y + 0.76, P[2] - 0.25], [0.5, 0, 0], [0, 0, 0.5], 0.05); } // barrels
+		  { const e = new pc.Entity("shedCol"); this._root.addChild(e); e.setLocalPosition(sx, y0 + 1.3, sz); e.setLocalEulerAngles(0, -12, 0);
+		    e.addComponent("collision", { type: "box", halfExtents: new pc.Vec3(W / 2, 1.3, D / 2) }); e.addComponent("rigidbody", { type: "static" }); } }
+		// --- the winter's wood: a long split pile under its own snow, a sawhorse with the last junk of birch on it ---
+		{ const fr = this._kFrame(-44, -10.5, 2), y = Math.min(H(-46, -10.5), H(-42, -10.5));
+		  for (let row = 0; row < 4; row++) for (let x = -1.6 + row * 0.12; x < 1.6 - row * 0.12; x += 0.2) { const P0 = fr.p(x + (rnd() - 0.5) * 0.04, y + 0.1 + row * 0.18, -0.4), P1 = fr.p(x, y + 0.1 + row * 0.18, 0.4); this._kLog(K.wood, P0, P1, 0.09, () => (rnd() < 0.3 ? [0.66, 0.6, 0.5] : [0.48, 0.38, 0.28]), 6); }
+		  snowTop(fr.p(-1.6, y + 0.82, -0.45), fr.d(3.2, 0, 0), fr.d(0, 0, 0.9), 0.1);
+		  const sf = this._kFrame(-41.2, -8.6, 30), sy = H(-41.2, -8.6);
+		  for (const x of [-0.45, 0.45]) for (const s2 of [-1, 1]) this._kBeam(K.wood, sf.p(x, sy - 0.1, s2 * 0.32), sf.p(x, sy + 0.8, -s2 * 0.08), 0.06, 0.06, wood(0.9), sf.X);
+		  this._kLog(K.wood, sf.p(-0.9, sy + 0.78, 0), sf.p(0.9, sy + 0.78, 0), 0.12, () => [0.85, 0.83, 0.78], 8); }
+		// --- a fence along the road edge, rails down in places, a gap where the path goes to the stages ---
+		for (let x = -47; x <= -21; x += 2.2) { if (Math.abs(x + 37.6) < 1.6) continue; const z = -11.3 + 0.15 * Math.sin(x), lean = rnd() < 0.2 ? (rnd() - 0.5) * 0.25 : 0, top = post(x, z, 1.1, 0.06, lean);
+		  if (x + 2.2 <= -21 && rnd() < 0.8 && Math.abs(x + 2.2 + 37.6) >= 1.6) for (const hy of [0.45, 0.95]) { if (rnd() < 0.15) continue; const z2 = -11.3 + 0.15 * Math.sin(x + 2.2); this._kBeam(K.wood, [x, H(x, z) + hy, z + 0.06], [x + 2.2, H(x + 2.2, z2) + hy, z2 + 0.06], 0.03, 0.09, wood(0.85)); } }
+		// --- clothesline between two posts, a sheet and a work shirt frozen stiff on it ---
+		{ const A = [-25.5, 0, -9.2], B = [-20.5, 0, -8.6], ya = post(A[0], A[2], 2.0, 0.07), yb = post(B[0], B[2], 2.0, 0.07);
+		  const sag = (t) => [A[0] + (B[0] - A[0]) * t, ya - 0.05 + (yb - ya) * t - 0.25 * Math.sin(Math.PI * t), A[2] + (B[2] - A[2]) * t];
+		  for (let k = 0; k < 10; k++) this._kBeam(K.rope, sag(k / 10), sag((k + 1) / 10), 0.012, 0.012, [0.8, 0.78, 0.72]);
+		  for (const [t0, t1, h, col] of [[0.18, 0.42, 0.9, [0.92, 0.9, 0.86]], [0.6, 0.76, 0.62, [0.34, 0.42, 0.55]]]) { const P0 = sag(t0), P1 = sag(t1), n = [0, 0, 1];
+		    this._kQuad(K.paint, [P0, P1, [P1[0], P1[1] - h, P1[2] + 0.04], [P0[0], P0[1] - h, P0[2] + 0.04]], [[0, 0], [1, 0], [1, 1], [0, 1]], col, n);
+		    this._kQuad(K.paint, [P1, P0, [P0[0], P0[1] - h, P0[2] + 0.04], [P1[0], P1[1] - h, P1[2] + 0.04]], [[0, 0], [1, 0], [1, 1], [0, 1]], col.map((v) => v * 0.85), [0, 0, -1]); } }
 	}
 }
 export class ResettlingHarbour extends ArrivalScript {
