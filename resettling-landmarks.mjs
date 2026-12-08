@@ -311,6 +311,7 @@ class Parts {
 			|| (this._ponds || []).some((p) => Math.hypot(x - p.x, z - p.z) < p.r + 2) // frozen ponds
 			|| (x > 24 && x < 55 && z > -43 && z < -21) // church + graveyard
 			|| (x > -8 && x < 15 && z > -13 && z < 3) // store
+			|| (x > 13 && x < 46 && z > -14 && z < 4) // the old school
 			|| Math.hypot(x - 15, z + 26) < 8.5 // mansard house
 			|| (x > 46 && x < 68 && z > -12 && z < 14) // lighthouse point
 			|| Math.hypot(x - 80.5, z + 60) < 10.5 // the house: a clearing in the spruce
@@ -960,11 +961,109 @@ class Parts {
 		this._initNoticeClick();
 		return C;
 	}
+	// the all-grade school: a long flat-roofed prefab from the 70s, sage-green ribbed siding, red bands under and over the windows,
+	// red fascia, wooden steps up to the door. closed: some windows boarded, the name missing letters, snow on the roof, the swings gone
+	_buildSchool() {
+		const S = this._school; if (!S) return;
+		const K = this._newKit(); K.corr = { p: [], n: [], uv: [], c: [], i: [] };
+		const { add, mul } = ResettlingBlockout.KV;
+		let sd = 4471; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+		const fr = this._kFrame(S.x, S.z, 180), LEN = 22, DEP = 9, F0 = S.y + 0.55, WH = 3.3, TOP = F0 + WH;
+		const GREEN = [0.5, 0.6, 0.55], RED = [0.55, 0.16, 0.13], WHITE = [0.88, 0.88, 0.85], CONC = [0.62, 0.62, 0.6];
+		const fade = (c) => { const k = 0.85 + rnd() * 0.2; return c.map((v) => Math.min(1, v * k + 0.04)); };
+		const panel = (P0, A, N, w, y0, y1, col) => { // ribbed siding panel: base point on the wall line, along A, outward N
+			const a = add(P0, [0, y0, 0]), b = add(add(P0, mul(A, w)), [0, y0, 0]), c = [b[0], P0[1] + y1, b[2]], d = [a[0], P0[1] + y1, a[2]], u0 = (P0[0] + P0[2]) / 0.6;
+			this._kQuad(K.corr, [a, b, c, d], [[u0, 0], [u0 + w / 0.6, 0], [u0 + w / 0.6, (y1 - y0) / 2], [u0, (y1 - y0) / 2]], col, N);
+		};
+		// walls: front (local +z, faces the road), back, two ends. front + back get the window bays
+		const walls = [
+			{ o: fr.p(LEN / 2, 0, DEP / 2), A: fr.d(-1, 0, 0), N: fr.Z, len: LEN, wins: true, front: true },
+			{ o: fr.p(-LEN / 2, 0, -DEP / 2), A: fr.d(1, 0, 0), N: mul(fr.Z, -1), len: LEN, wins: true },
+			{ o: fr.p(LEN / 2, 0, -DEP / 2), A: fr.d(0, 0, 1), N: fr.X, len: DEP },
+			{ o: fr.p(-LEN / 2, 0, DEP / 2), A: fr.d(0, 0, -1), N: mul(fr.X, -1), len: DEP, name: true },
+		];
+		const W0 = 0.85, W1 = 2.45, BW = 1.6; // window sill / head above the floor, bay width
+		let boardN = 0;
+		for (const w of walls) {
+			const base = [w.o[0], F0, w.o[2]], nb = Math.round(w.len / BW), bw = w.len / nb;
+			this._kQuad(K.paint, [add(base, [0, -0.6, 0]), add(add(base, mul(w.A, w.len)), [0, -0.6, 0]), add(add(base, mul(w.A, w.len)), [0, 0.02, 0]), add(base, [0, 0.02, 0])].map((P) => add(P, mul(w.N, -0.03))), [[0, 0], [1, 0], [1, 1], [0, 1]], CONC, w.N); // concrete skirt
+			for (let k = 0; k < nb; k++) {
+				const P0 = add(base, mul(w.A, k * bw)), door = w.front && (k === 3 || k === 4), win = w.wins && !door && k % 2 === 1;
+				if (door) { if (k === 3) { // recessed entry: dark red door, white frame
+					const D0 = add(P0, mul(w.A, 0.55)), D1 = add(P0, mul(w.A, bw * 2 - 0.55)), dw = bw * 2 - 1.1;
+					panel(P0, w.A, w.N, 0.55, 0, WH, fade(GREEN)); panel(add(P0, mul(w.A, bw * 2 - 0.55)), w.A, w.N, 0.55, 0, WH, fade(GREEN)); panel(D0, w.A, w.N, dw, 2.2, WH, fade(RED));
+					const inn = (P, y) => add(add(P, [0, y, 0]), mul(w.N, -0.35));
+					this._kQuad(K.paint, [inn(D0, 0), inn(D1, 0), inn(D1, 2.2), inn(D0, 2.2)], [[0, 0], [1, 0], [1, 1], [0, 1]], [0.42, 0.12, 0.1], w.N);
+					for (const [P, s2] of [[D0, 1], [D1, -1]]) this._kQuad(K.paint, [add(P, [0, 0, 0]), add(P, [0, 2.2, 0]), inn(P, 2.2), inn(P, 0)], [[0, 0], [1, 0], [1, 1], [0, 1]], [0.7, 0.7, 0.68], mul(w.A, s2));
+					this._kQuad(K.ply, [inn(add(D0, mul(w.A, 0.15)), 0.7), inn(add(D1, mul(w.A, -0.15)), 0.7), inn(add(D1, mul(w.A, -0.15)), 1.5), inn(add(D0, mul(w.A, 0.15)), 1.5)].map((P) => add(P, mul(w.N, 0.03))), [[0, 0], [1, 0], [1, 0.5], [0, 0.5]], [1, 1, 1], w.N); // board nailed across the door
+					w.doorAt = mul(add(D0, D1), 0.5); }
+					continue; }
+				if (!win) { panel(P0, w.A, w.N, bw, 0, WH, fade(GREEN)); continue; }
+				panel(P0, w.A, w.N, bw, 0, W0, fade(RED)); panel(P0, w.A, w.N, bw, W1, WH, fade(RED));
+				const m = 0.14, a = add(P0, mul(w.A, m)), b = add(P0, mul(w.A, bw - m)), O = (P, y, o = 0) => add(add(P, [0, y, 0]), mul(w.N, o));
+				panel(P0, w.A, w.N, m, W0, W1, fade(RED)); panel(b, w.A, w.N, m, W0, W1, fade(RED));
+				const boarded = (k + (w.front ? 0 : 3)) % 5 === 0 || rnd() < 0.18;
+				if (boarded) { boardN++; this._kQuad(K.ply, [O(a, W0, 0.03), O(b, W0, 0.03), O(b, W1, 0.03), O(a, W1, 0.03)], [[0, 0], [1, 0], [1, 1.2], [0, 1.2]], [1, 1, 1], w.N); }
+				else this._kQuad(K.win, [O(a, W0, -0.06), O(b, W0, -0.06), O(b, W1, -0.06), O(a, W1, -0.06)], [[0, 0], [1, 0], [1, 1], [0, 1]], rnd() < 0.25 ? [0.45, 0.45, 0.48] : [0.85, 0.85, 0.85], w.N);
+				for (const [P, Q] of [[O(a, W0), O(b, W0)], [O(a, W1), O(b, W1)], [O(a, W0), O(a, W1)], [O(b, W0), O(b, W1)], [O(mul(add(a, b), 0.5), W0), O(mul(add(a, b), 0.5), W1)]]) this._kBeam(K.paint, add(P, mul(w.N, 0.02)), add(Q, mul(w.N, 0.02)), 0.07, 0.06, WHITE, w.N);
+			}
+			if (w.name) { // the name on the end wall, toward the road: cream letters, two of them gone (the ghost of the paint still there)
+				const C = add(add(base, mul(w.A, w.len / 2)), mul(w.N, 0.04)), Pf = (u, y) => add(add(C, mul(w.A, -u)), [0, y, 0]);
+				const tex = this._canvasTex("schoolName", 1024, 256, (g, W, H) => {
+					g.clearRect(0, 0, W, H); g.textAlign = "center"; g.textBaseline = "middle"; g.font = "bold 92px Arial, Helvetica, sans-serif";
+					const lines = [["ST. BRENDAN'S", 70], ["ALL-GRADE", 190]], gone = { "0,6": 1, "1,4": 1 };
+					for (const [li, [t, y]] of lines.entries()) { const tw = g.measureText(t).width; let x = W / 2 - tw / 2;
+						for (let ci = 0; ci < t.length; ci++) { const ch = t[ci], cw = g.measureText(ch).width; g.textAlign = "left";
+							if (gone[li + "," + ci]) { g.strokeStyle = "rgba(230,225,205,0.35)"; g.lineWidth = 3; g.strokeText(ch, x, y); }
+							else { g.fillStyle = "#EDE6CF"; g.fillText(ch, x, y); g.fillStyle = "rgba(120,90,60,0.25)"; g.fillRect(x, y + 20, cw, 18); }
+							x += cw; } }
+				}, true);
+				let mt = this._mats.t_schoolName;
+				if (!mt) { mt = new pc.StandardMaterial(); mt.diffuseMap = tex; mt.opacityMap = tex; mt.opacityMapChannel = "a"; mt.alphaTest = 0.3; mt.cull = pc.CULLFACE_NONE; mt.useMetalness = true; mt.metalness = 0; mt.gloss = 0.3; mt.update(); this._mats.t_schoolName = mt; }
+				this._quadMesh([Pf(-2.6, 2.9), Pf(2.6, 2.9), Pf(2.6, 1.6), Pf(-2.6, 1.6)], mt, "schoolName");
+			}
+		}
+		// flat roof: red fascia all round, a bit of it hanging loose at one corner, snow lying flat on top
+		const fas = (P, Q, N, drop = 0) => { this._kQuad(K.corr, [add(P, mul(N, 0.15)), add(Q, mul(N, 0.15)), add(add(Q, mul(N, 0.15)), [0, 0.5, 0]), add(add(P, mul(N, 0.15)), [0, 0.5 - drop, 0])].map((V, i) => i === 0 ? add(V, [0, -drop, 0]) : V), [[0, 0], [Math.hypot(Q[0] - P[0], Q[2] - P[2]) / 0.6, 0], [Math.hypot(Q[0] - P[0], Q[2] - P[2]) / 0.6, 0.25], [0, 0.25]], fade(RED), N); };
+		const c = [fr.p(LEN / 2, TOP - 0.05, DEP / 2), fr.p(-LEN / 2, TOP - 0.05, DEP / 2), fr.p(-LEN / 2, TOP - 0.05, -DEP / 2), fr.p(LEN / 2, TOP - 0.05, -DEP / 2)];
+		fas(c[0], c[1], fr.Z); fas(c[2], c[3], mul(fr.Z, -1)); fas(c[3], c[0], fr.X); fas(c[1], c[2], mul(fr.X, -1), 0.0);
+		this._kBeam(K.corr, add(fr.p(-LEN / 2 + 0.1, TOP - 0.5, -DEP / 2), mul(fr.Z, -0.2)), add(fr.p(-LEN / 2 + 2.4, TOP - 1.4, -DEP / 2), mul(fr.Z, -0.35)), 0.03, 0.45, fade(RED), fr.Z); // fascia torn loose, hanging
+		this._kLBox(K.paint, fr, 0, TOP + 0.2, 0, LEN + 0.25, 0.25, DEP + 0.25, [0.3, 0.29, 0.28]);
+		this._kSnow(K.snow, fr.p(-LEN / 2 + 0.05, TOP + 0.33, -DEP / 2 + 0.05), fr.d(LEN - 0.1, 0, 0), fr.d(0, 0, DEP - 0.1), [0, 1, 0], 22, 9, (a, b, B) => 0.12 + 0.12 * this._fbm(B[0] * 0.3, B[2] * 0.3));
+		this._kLBox(K.paint, fr, 4, TOP + 0.55, -1.5, 1.2, 0.5, 0.9, [0.55, 0.55, 0.53]); // rooftop vent box
+		// the steps up to the door: red-painted wood, railings, a landing
+		{ const D = walls[0].doorAt, sx = 0.0, fr2 = this._kFrame(D[0], D[2], 180), Lz = 0.3, h = F0 - S.y, n = 4, WD = [0.5, 0.18, 0.14];
+		  this._kLBox(K.wood, fr2, sx, F0 - 0.05, 0.9, 2.6, 0.1, 1.4, WD); // landing
+		  for (const x of [-1.2, 1.2]) for (const z of [0.3, 1.5]) this._kLBox(K.wood, fr2, x, S.y + (F0 - S.y) / 2 - 0.1, z, 0.1, F0 - S.y + 0.1, 0.1, WD, "y");
+		  for (let i = 0; i < n; i++) { const y = F0 - (i + 1) * h / (n + 1), z = 1.6 + (i + 0.5) * Lz; this._kLBox(K.wood, fr2, sx, y, z, 1.5, 0.06, Lz, WD); }
+		  for (const x of [-0.8, 0.8]) { this._kBeam(K.wood, fr2.p(x, F0 + 0.9, 1.6), fr2.p(x, S.y + 0.95, 1.6 + (n + 0.5) * Lz), 0.05, 0.05, WD); for (const z of [1.6, 1.6 + (n + 0.5) * Lz]) this._kLBox(K.wood, fr2, x, (z < 2 ? F0 : S.y) + 0.45, z, 0.06, 0.95, 0.06, WD, "y"); }
+		  for (const x of [-1.25, 1.25]) { this._kBeam(K.wood, fr2.p(x, F0 + 0.95, 0.25), fr2.p(x, F0 + 0.95, 1.6), 0.05, 0.05, WD); this._kLBox(K.wood, fr2, x, F0 + 0.47, 1.6, 0.06, 0.95, 0.06, WD, "y"); }
+		  this._kSnow(K.snow, fr2.p(-1.3, F0 + 0.01, 0.2), fr2.d(2.6, 0, 0), fr2.d(0, 0, 1.4), [0, 1, 0], 5, 3, (a, b, B) => 0.04 + 0.05 * this._fbm(B[0] * 2, B[2] * 2));
+		}
+		// the yard: the swing frame with the swings taken down, a flagpole with nothing on it, a basketball post with the hoop gone
+		{ const sw = this._kFrame(S.x + 6, S.z + 8.2, 10), y = this._H(S.x + 6, S.z + 8.2), RUST = [0.42, 0.26, 0.18];
+		  for (const s2 of [-1, 1]) for (const z of [-0.8, 0.8]) this._kLog(K.paint, sw.p(s2 * 1.9, y - 0.2, z), sw.p(s2 * 1.9, y + 2.3, 0), 0.04, () => RUST, 6);
+		  this._kLog(K.paint, sw.p(-2.0, y + 2.32, 0), sw.p(2.0, y + 2.32, 0), 0.05, () => RUST, 6);
+		  for (const x of [-0.8, 0.8]) this._kLog(K.paint, sw.p(x, y + 2.3, 0), sw.p(x + 0.05, y + 1.7, 0.08), 0.008, () => [0.3, 0.28, 0.27], 4); // a bit of chain left
+		  const fx = S.x - 9, fz = S.z - 6.8, fy = this._H(fx, fz); this._kLog(K.paint, [fx, fy - 0.3, fz], [fx + 0.25, fy + 7.5, fz + 0.1], 0.05, () => [0.7, 0.7, 0.7], 6);
+		  const bx2 = S.x - 4, bz = S.z + 8.5, by = this._H(bx2, bz); this._kLog(K.paint, [bx2, by - 0.3, bz], [bx2, by + 3.2, bz], 0.06, () => RUST, 6);
+		  this._kLBox(K.paint, this._kFrame(bx2, bz, 190), 0, by + 3.25, 0.35, 1.2, 0.8, 0.04, [0.82, 0.82, 0.8]); }
+		const corrK = K.corr; delete K.corr;
+		this._finishKit(K);
+		let m = this._mats.t_corr;
+		if (!m) { m = new pc.StandardMaterial(); m.diffuse = new pc.Color(1, 1, 1); m.diffuseVertexColor = true; m.useMetalness = true; m.metalness = 0.15; m.gloss = 0.35;
+			m.diffuseMap = this._canvasTex("corrugated", 256, 64, (g, w, h) => { for (let x = 0; x < w; x++) { const t = (x / w) * 6, f = 0.5 + 0.5 * Math.cos(t * Math.PI * 2), v = Math.round(150 + 80 * f); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, 0, 1, h); } });
+			m.update(); this._mats.t_corr = m; }
+		this._finishGroup(corrK, m, "schoolSiding");
+		const e = new pc.Entity("schoolCol"); this._root.addChild(e); e.setLocalPosition(S.x, F0 + WH / 2 - 0.3, S.z);
+		e.addComponent("collision", { type: "box", halfExtents: new pc.Vec3(LEN / 2, WH / 2 + 0.3, DEP / 2) }); e.addComponent("rigidbody", { type: "static" });
+	}
 	_sec_landmarks() {
 		const P = this._P;
 		// ALONG THE SHORE ROAD: shop, hall, church + graveyard, lighthouse
 		try { this._buildStore(0, -4.2, 180); } catch (err) { this.warn?.("store: " + err); this._house(P.grass, 0, -6, 7, 5, 6); } // general store + lounge
 		try { this._buildSaltbox(15, -26, 0); } catch (err) { this.warn?.("saltbox house: " + err); this._house(P.fog, 15, -26, 10, 6, 9); } // outport saltbox
+		try { this._buildSchool(); } catch (err) { this.warn?.("school: " + err); }
 		// Church is a separate 3D model; grade the cemetery details against the existing terrain.
 		this._buildCemetery();
 		clearTimeout(this._churchTimer); { const tk = this._buildToken; this._churchTimer = setTimeout(() => this._dressChurch(tk), 400); }

@@ -1724,6 +1724,7 @@ export class ResettlingBlockout extends ArrivalScript {
 		this._pads.push({ x: -15.5, z: 5.0, r: 2.4, b: 2.5, y: 0.8 }); // level spot at the top of the beach where the old boat is hauled up
 		for (const [px, pz, py, pr] of [[52, -9, 2.6, 3.0], [54.5, -5.5, 2.65, 3.0], [57, -1.5, 2.75, 3.4], [60, 4, 3.0, 4.8]]) this._pads.push({ x: px, z: pz, r: pr, b: 6.5, y: py }); // rocky point out into the sea for the lighthouse, sloping gently into the water
 		this._pad(79.5, -60.5, 9.5); this._pads[this._pads.length - 1].y = 7; // the house, level with the road end
+		{ const y = (this._H(19, -6, true) + this._H(39, -6, true) + this._H(29, -2, true) + this._H(29, -10, true)) / 4; this._school = { x: 29, z: -6, y }; this._pads.push({ x: 29, z: -6, r: 1, b: 5, y, q: [1, 0, 12.5, 5.8] }); } // the old school + its gravel yard
 		// frozen ponds sit in real hollows on the flattest bits of the barrens: the ice level is just below the lowest ground around it, so it never sticks out
 		this._ponds = [[29, -65, 8, 3], [56, -61, 5, 2.5]].map(([x, z, rx, rz]) => { let lo = 1e9; for (let a = 0; a < 32; a++) for (const e of [1, 2.5]) lo = Math.min(lo, this._H(x + (rx + e) * Math.cos(a * 0.196), z + (rz + e) * Math.sin(a * 0.196))); return { x, z, rx, rz, r: rx + 0.6, y: lo - 0.3 }; });
 		for (const p of this._ponds) this._pads.push({ x: p.x, z: p.z, r: 0.9, b: 6, y: p.y, q: [1, 0, p.rx - 0.6, p.rz - 0.3] });
